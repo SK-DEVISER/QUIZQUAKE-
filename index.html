@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quizquake is a playful, interactive 15-category knowledge quiz arcade with timed and relaxed modes, instant feedback, and explanations." />
+  <title>Quizquake — Interactive Knowledge Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315181C' stroke='%23FF6B1A' stroke-width='4'/%3E%3Cpath d='M36 10L18 36h12l-4 18 20-26H34l2-18z' fill='%23FF6B1A' stroke='%23FAF4E6' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-orange" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-content" class="app-shell">
+    <!-- ==================== SCREEN A: INTRO ==================== -->
+    <section id="screen-intro" class="screen screen-active" aria-labelledby="intro-heading">
+      <div class="intro-wrapper">
+        <!-- Subtle decorative floating motifs (hidden from screen readers & disabled under reduced motion) -->
+        <div class="floating-motifs" aria-hidden="true">
+          <span class="motif motif-bolt">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+            </svg>
+          </span>
+          <span class="motif motif-question">?</span>
+          <span class="motif motif-ring"></span>
+          <span class="motif motif-spark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" />
+            </svg>
+          </span>
+        </div>
+
+        <article class="panel-3d intro-panel">
+          <div class="wordmark-row">
+            <span class="brand-badge" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+                <path d="M18 3L7 18h8l-2 11 12-15h-8l1-11z" fill="#15181C" stroke="#15181C" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="wordmark">QUIZQUAKE</span>
+            <span class="version-pill">225 Questions</span>
+          </div>
+
+          <h1 id="intro-heading" class="intro-headline stagger-item">
+            Shake up your brainpower!
+          </h1>
+
+          <p class="intro-copy stagger-item">
+            Pick from 15 lively arenas—from C++ and Astrophysics to World History and Logic—race the countdown timer or play relaxed, and sharpen your skills with instant explanations.
+          </p>
+
+          <ul class="intro-highlights stagger-item" aria-label="Quiz highlights">
+            <li class="highlight-chip highlight-cyan">15 Arenas</li>
+            <li class="highlight-chip highlight-orange">5, 10, or 15 Rounds</li>
+            <li class="highlight-chip highlight-lime">Instant Feedback</li>
+          </ul>
+
+          <div class="intro-actions stagger-item">
+            <button type="button" id="btn-start-intro" class="btn btn-primary btn-lg">
+              <span>Start Quiz</span>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button type="button" id="btn-how-to-play" class="btn btn-secondary btn-lg">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.7" />
+                <circle cx="12" cy="17.2" r="0.8" fill="currentColor" />
+              </svg>
+              <span>How to Play</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN B1: CATEGORY SELECTION ==================== -->
+    <section id="screen-categories" class="screen" aria-labelledby="categories-heading" hidden>
+      <header class="top-nav">
+        <div class="nav-brand-group">
+          <button type="button" id="btn-cat-home" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+            <span>Home</span>
+          </button>
+          <span class="nav-wordmark" aria-hidden="true">QUIZQUAKE</span>
+        </div>
+
+        <div class="nav-utility-group">
+          <button type="button" id="btn-cat-how" class="btn btn-info btn-sm">How to Play</button>
+          <button type="button" id="btn-clear-bests" class="btn btn-ghost btn-sm" hidden>Clear Bests</button>
+        </div>
+      </header>
+
+      <div class="screen-header">
+        <span class="eyebrow-badge">15 Topics • 225 Total Questions</span>
+        <h1 id="categories-heading" class="screen-title">Choose your arena</h1>
+        <p class="screen-subtitle">
+          Select any category below to customize your question count and timer mode before starting.
+        </p>
+      </div>
+
+      <div id="categories-error" class="panel-3d error-panel" role="alert" hidden>
+        <h2>Quiz questions could not be loaded</h2>
+        <p>The category dataset appears to be missing or empty. Try reloading the page or returning Home.</p>
+        <div class="error-actions">
+          <button type="button" id="btn-reload-page" class="btn btn-primary">Reload Page</button>
+          <button type="button" id="btn-error-home" class="btn btn-secondary">Back Home</button>
+        </div>
+      </div>
+
+      <ul id="categories-grid" class="categories-grid" aria-label="Quiz categories"></ul>
+    </section>
+
+    <!-- ==================== SCREEN B2: QUIZ SETUP ==================== -->
+    <section id="screen-setup" class="screen" aria-labelledby="setup-heading" hidden>
+      <header class="top-nav">
+        <div class="nav-brand-group">
+          <button type="button" id="btn-setup-back" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+            <span>Categories</span>
+          </button>
+          <button type="button" id="btn-setup-home" class="btn btn-secondary btn-sm">Home</button>
+        </div>
+        <span class="nav-wordmark" aria-hidden="true">QUIZQUAKE</span>
+      </header>
+
+      <div class="panel-3d setup-panel">
+        <div class="setup-category-banner">
+          <div id="setup-cat-icon" class="category-icon-box" aria-hidden="true"></div>
+          <div class="setup-category-meta">
+            <div class="setup-badges">
+              <span id="setup-cat-number" class="meta-pill meta-pill-dark">Category #1</span>
+              <span id="setup-cat-count" class="meta-pill meta-pill-cyan">15 questions available</span>
+              <span id="setup-cat-best" class="meta-pill meta-pill-lime" hidden></span>
+            </div>
+            <h1 id="setup-heading" class="setup-title">Category Name</h1>
+            <p id="setup-cat-desc" class="setup-description"></p>
+          </div>
+        </div>
+
+        <div class="setup-controls">
+          <fieldset class="setup-fieldset">
+            <legend class="setup-legend">Question Count</legend>
+            <div class="segmented-group" role="radiogroup" aria-label="Choose number of questions">
+              <button type="button" class="option-tile" data-setup-count="5" aria-pressed="false">
+                <span class="tile-main">5</span>
+                <span class="tile-sub">Quick Sprint</span>
+              </button>
+              <button type="button" class="option-tile is-selected" data-setup-count="10" aria-pressed="true">
+                <span class="tile-main">10</span>
+                <span class="tile-sub">Standard</span>
+              </button>
+              <button type="button" class="option-tile" data-setup-count="15" aria-pressed="false">
+                <span class="tile-main">15</span>
+                <span class="tile-sub">Full Arena</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="setup-fieldset">
+            <legend class="setup-legend">Timer Mode</legend>
+            <div class="segmented-group segmented-two" role="radiogroup" aria-label="Choose timer mode">
+              <button type="button" id="btn-setup-mode-timed" class="option-tile is-selected" data-setup-mode="timed" aria-pressed="true">
+                <span class="tile-main">Timed (20s)</span>
+                <span class="tile-sub">Countdown per question</span>
+              </button>
+              <button type="button" class="option-tile" data-setup-mode="relaxed" aria-pressed="false">
+                <span class="tile-main">Relaxed</span>
+                <span class="tile-sub">No countdown, unlimited time</span>
+              </button>
+            </div>
+
+            <div id="setup-timer-limit-group" class="timer-limit-group">
+              <span id="timer-limit-label" class="timer-limit-label">Seconds per question:</span>
+              <div class="timer-limit-pills" role="radiogroup" aria-labelledby="timer-limit-label">
+                <button type="button" class="limit-pill" data-setup-seconds="10" aria-pressed="false">10s</button>
+                <button type="button" class="limit-pill" data-setup-seconds="15" aria-pressed="false">15s</button>
+                <button type="button" class="limit-pill is-selected" data-setup-seconds="20" aria-pressed="true">20s</button>
+                <button type="button" class="limit-pill" data-setup-seconds="30" aria-pressed="false">30s</button>
+                <button type="button" class="limit-pill" data-setup-seconds="45" aria-pressed="false">45s</button>
+              </div>
+            </div>
+
+            <p id="setup-mode-note" class="setup-note">
+              Timed mode gives 20 seconds per question and automatically pauses while you view answer feedback.
+            </p>
+          </fieldset>
+
+          <div class="setup-difficulty-row">
+            <span class="setup-legend-inline">Difficulty Mix:</span>
+            <span class="meta-pill meta-pill-cyan">Mixed (Beginner &amp; Intermediate)</span>
+            <span class="setup-difficulty-note">Questions and A–D choices shuffle fresh every session.</span>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <button type="button" id="btn-setup-back-bottom" class="btn btn-secondary">Back to Categories</button>
+          <button type="button" id="btn-launch-quiz" class="btn btn-primary btn-lg">
+            <span>Start Quiz</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN C: QUIZ INTERFACE ==================== -->
+    <section id="screen-quiz" class="screen" aria-labelledby="quiz-category-heading" hidden>
+      <header class="quiz-topbar">
+        <div class="quiz-exit-controls">
+          <button type="button" id="btn-quiz-home" class="btn btn-secondary btn-sm">Home</button>
+          <button type="button" id="btn-quiz-categories" class="btn btn-secondary btn-sm">Categories</button>
+          <button type="button" id="btn-quiz-restart" class="btn btn-secondary btn-sm">Restart</button>
+        </div>
+
+        <div class="quiz-status-chips">
+          <h1 id="quiz-category-heading" class="quiz-category-pill">Category</h1>
+          <div id="quiz-score-pill" class="quiz-score-pill" aria-live="polite">Score: 0 / 10</div>
+        </div>
+      </header>
+
+      <div class="quiz-hud">
+        <div class="hud-progress-block">
+          <div class="hud-label-row">
+            <span id="quiz-progress-text" class="hud-label">Question 1 of 10</span>
+            <span id="quiz-answered-text" class="hud-sublabel">0 answered</span>
+          </div>
+          <div
+            id="quiz-progress-bar"
+            class="meter-track"
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuemin="0"
+            aria-valuemax="10"
+            aria-valuenow="1"
+          >
+            <div id="quiz-progress-fill" class="meter-fill meter-fill-cyan" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <div id="quiz-timer-block" class="hud-timer-block">
+          <div class="hud-label-row">
+            <span id="quiz-timer-label" class="hud-label">Time Left</span>
+            <span id="quiz-timer-value" class="timer-numeric">20s</span>
+          </div>
+          <div
+            id="quiz-timer-bar"
+            class="meter-track"
+            role="progressbar"
+            aria-label="Time remaining for current question"
+            aria-valuemin="0"
+            aria-valuemax="20"
+            aria-valuenow="20"
+          >
+            <div id="quiz-timer-fill" class="meter-fill meter-fill-cyan" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div id="quiz-relaxed-badge" class="hud-relaxed-pill" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>Relaxed Mode · No Countdown</span>
+        </div>
+      </div>
+
+      <article id="quiz-card" class="panel-3d quiz-card">
+        <div class="question-meta-row">
+          <span id="quiz-question-marker" class="question-marker">Question 1</span>
+          <span id="quiz-difficulty-badge" class="difficulty-badge">Beginner</span>
+        </div>
+
+        <h2 id="quiz-question-text" class="question-text" tabindex="-1">Loading question...</h2>
+
+        <ul id="quiz-choices-list" class="choices-list" aria-label="Answer choices"></ul>
+
+        <!-- Stable feedback region that never pushes controls abruptly off-screen -->
+        <div
+          id="quiz-feedback-panel"
+          class="feedback-panel feedback-idle"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div class="feedback-content">
+            <div class="feedback-header">
+              <span id="quiz-feedback-badge" class="feedback-badge">Ready</span>
+              <strong id="quiz-feedback-title" class="feedback-title">Pick an option A–D to lock in your answer.</strong>
+            </div>
+            <p id="quiz-feedback-explanation" class="feedback-explanation">
+              Immediate feedback and a short explanation will appear right here once you choose.
+            </p>
+          </div>
+          <button type="button" id="btn-feedback-continue" class="btn btn-primary btn-sm feedback-continue-btn" hidden>
+            Continue
+          </button>
+        </div>
+
+        <nav class="quiz-nav" aria-label="Question navigation">
+          <button type="button" id="btn-prev-question" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+            <span>Previous</span>
+          </button>
+
+          <span id="quiz-nav-hint" class="nav-hint">Select an answer to continue</span>
+
+          <button type="button" id="btn-next-question" class="btn btn-primary" disabled>
+            <span id="btn-next-label">Next</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </nav>
+      </article>
+    </section>
+
+    <!-- ==================== SCREEN D: RESULTS ==================== -->
+    <section id="screen-results" class="screen" aria-labelledby="results-heading" hidden>
+      <header class="top-nav">
+        <div class="nav-brand-group">
+          <button type="button" id="btn-results-home-top" class="btn btn-secondary btn-sm">Home</button>
+          <span class="nav-wordmark" aria-hidden="true">QUIZQUAKE</span>
+        </div>
+        <button type="button" id="btn-results-categories-top" class="btn btn-info btn-sm">All Categories</button>
+      </header>
+
+      <div class="results-stage">
+        <div id="results-confetti" class="results-confetti" aria-hidden="true"></div>
+
+        <article class="panel-3d results-card">
+          <div class="results-top-badges">
+            <span id="results-meta" class="meta-pill meta-pill-cyan">Category • 10 Questions • Timed</span>
+            <span id="results-best-badge" class="meta-pill meta-pill-lime" hidden>New Personal Best!</span>
+          </div>
+
+          <h1 id="results-heading" class="results-heading" tabindex="-1">Quiz Complete!</h1>
+          <p id="results-message" class="results-message">Great effort—every round builds sharper recall.</p>
+
+          <div class="results-score-grid">
+            <div class="results-ring-wrap">
+              <svg
+                id="results-ring"
+                class="score-ring"
+                viewBox="0 0 140 140"
+                width="148"
+                height="148"
+                role="img"
+                aria-label="Score ring: 0 percent"
+              >
+                <circle class="score-ring-track" cx="70" cy="70" r="56" />
+                <circle id="results-ring-progress" class="score-ring-progress" cx="70" cy="70" r="56" />
+              </svg>
+              <div class="score-ring-center" aria-hidden="true">
+                <span id="results-percent" class="score-percent">0%</span>
+                <span class="score-percent-sub">Score</span>
+              </div>
+            </div>
+
+            <div class="results-stats-cards">
+              <div class="stat-box stat-box-points">
+                <span class="stat-label">Points Earned</span>
+                <strong id="results-points" class="stat-value">0 / 10</strong>
+              </div>
+              <div class="stat-box stat-box-correct">
+                <span class="stat-label">Correct</span>
+                <strong id="results-correct" class="stat-value">0</strong>
+              </div>
+              <div class="stat-box stat-box-missed">
+                <span class="stat-label">Missed / Timed Out</span>
+                <strong id="results-missed" class="stat-value">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" id="btn-try-again" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Try Again</span>
+            </button>
+            <button type="button" id="btn-choose-another" class="btn btn-info btn-lg">
+              <span>Choose Another Category</span>
+            </button>
+            <button type="button" id="btn-results-home" class="btn btn-secondary btn-lg">
+              <span>Home</span>
+            </button>
+          </div>
+        </article>
+
+        <section class="panel-3d review-panel" aria-labelledby="review-heading">
+          <div class="review-header">
+            <div>
+              <h2 id="review-heading" class="review-title">Question Review</h2>
+              <p class="review-subtitle">Check each question, your saved answer, and its explanation.</p>
+            </div>
+            <button type="button" id="btn-toggle-review" class="btn btn-secondary btn-sm" aria-expanded="true" aria-controls="results-review-list">
+              Hide Review
+            </button>
+          </div>
+          <ol id="results-review-list" class="review-list"></ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+  <div id="modal-how-to-play" class="modal-backdrop" hidden>
+    <div class="panel-3d modal-card" role="dialog" aria-modal="true" aria-labelledby="how-modal-title">
+      <div class="modal-header">
+        <h2 id="how-modal-title" class="modal-title">How to Play Quizquake</h2>
+        <button type="button" id="btn-close-how" class="btn btn-secondary btn-icon" aria-label="Close How to Play dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <ol class="how-steps">
+          <li>
+            <strong>Choose an arena:</strong> Pick from 15 topics spanning science, programming, history, philosophy, and logic.
+          </li>
+          <li>
+            <strong>Set your pace:</strong> Choose 5, 10, or 15 shuffled questions and pick <em>Timed Mode</em> (choose 10s–45s per question) or <em>Relaxed Mode</em> (no countdown).
+          </li>
+          <li>
+            <strong>Answer &amp; learn:</strong> Select choice A–D (or press keys <code>1</code>–<code>4</code>). Your choice locks in immediately with instant feedback and a concise explanation.
+          </li>
+          <li>
+            <strong>Navigate &amp; review:</strong> Use <em>Previous</em> and <em>Next</em> to revisit answered questions and explanations without double-scoring.
+          </li>
+          <li>
+            <strong>Beat your best:</strong> Finish the final question to trigger your score reveal and question review. Best scores stay stored locally in your browser.
+          </li>
+        </ol>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-got-it-how" class="btn btn-primary">Got It, Let’s Play!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXIT / RESTART CONFIRMATION ==================== -->
+  <div id="modal-confirm" class="modal-backdrop" hidden>
+    <div class="panel-3d modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-desc">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Leave this quiz?</h2>
+        <button type="button" id="btn-close-confirm" class="btn btn-secondary btn-icon" aria-label="Close confirmation dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="confirm-modal-desc" class="confirm-copy">
+          Your current progress and score for this session will be discarded.
+        </p>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">Keep Playing</button>
+        <button type="button" id="btn-confirm-proceed" class="btn btn-danger">Leave Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
